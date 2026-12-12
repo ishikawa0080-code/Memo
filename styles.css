@@ -1,0 +1,509 @@
+:root {
+  --ink: #26282a;
+  --muted: #85827b;
+  --paper: #edf7fa;
+  --white: #fffdf8;
+  --line: #dcd7cd;
+  --accent: #b78a58;
+  --navy: #202a38;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 83% 10%, rgba(183, 138, 88, 0.08), transparent 18rem),
+    var(--paper);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+.app-shell {
+  width: min(920px, calc(100% - 48px));
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 120px;
+}
+
+.topbar {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(38, 40, 42, 0.12);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.brand-mark {
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50% 50% 46% 54%;
+  transform: rotate(-18deg);
+  position: relative;
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 1.5px;
+  background: var(--ink);
+  transform: rotate(-38deg);
+  left: 5px;
+  top: 11px;
+}
+
+.icon-button,
+.close-button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.icon-button:hover,
+.close-button:hover {
+  background: rgba(38, 40, 42, 0.05);
+}
+
+.icon-button svg {
+  width: 21px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero {
+  min-height: 0;
+  display: block;
+  padding: 42px 0 24px;
+}
+
+.eyebrow,
+.card-label {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.composer {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(255, 253, 248, 0.78);
+  padding: 12px;
+}
+
+.composer-label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.schedule-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.schedule-control {
+  margin: 0 0 12px;
+  max-width: 240px;
+}
+
+.composer input[type="time"] {
+  width: 100%;
+  height: 36px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #faf8f2;
+  color: var(--ink);
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 36px;
+  height: 36px;
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  outline: none;
+  color: var(--ink);
+  font-family: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.composer textarea::placeholder {
+  color: #aaa69d;
+}
+
+.composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.memo-area {
+  min-height: 180px;
+  padding-top: 24px;
+}
+
+.empty-state {
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-family: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 14px;
+}
+
+.empty-state.is-hidden {
+  display: none;
+}
+
+.empty-icon {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.empty-icon span {
+  width: 15px;
+  height: 19px;
+  border: 1px solid #aaa59b;
+  border-radius: 1px;
+  position: relative;
+}
+
+.empty-icon span::before,
+.empty-icon span::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: #aaa59b;
+  left: 3px;
+  right: 3px;
+}
+
+.empty-icon span::before {
+  top: 6px;
+}
+
+.empty-icon span::after {
+  top: 10px;
+}
+
+.memo-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.memo-card {
+  min-height: 0;
+  height: fit-content;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--white);
+  padding: 24px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  animation: reveal 420ms ease both;
+}
+
+.memo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(58, 48, 36, 0.07);
+}
+
+.memo-card-text {
+  margin: 0;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.memo-card-delete {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 1;
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.memo-card:hover .memo-card-delete,
+.memo-card:focus-within .memo-card-delete {
+  opacity: 1;
+}
+
+.add-button {
+  position: fixed;
+  right: max(28px, calc((100vw - 920px) / 2));
+  bottom: 32px;
+  width: 58px;
+  height: 58px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(32, 42, 56, 0.22);
+  display: grid;
+  place-items: center;
+  transition: transform 160ms ease;
+}
+
+.add-button:hover {
+  transform: translateY(-3px) rotate(90deg);
+}
+
+.add-button svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+dialog::backdrop {
+  background: rgba(37, 39, 40, 0.36);
+  backdrop-filter: blur(5px);
+}
+
+.memo-dialog {
+  width: min(560px, calc(100% - 32px));
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(37, 39, 40, 0.2);
+}
+
+.memo-dialog form {
+  padding: 34px;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-family: Georgia, "Yu Mincho", serif;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.close-button {
+  position: relative;
+}
+
+.close-button span::before,
+.close-button span::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 1px;
+  background: var(--ink);
+  left: 13px;
+  top: 20px;
+}
+
+.close-button span::before {
+  transform: rotate(45deg);
+}
+
+.close-button span::after {
+  transform: rotate(-45deg);
+}
+
+.memo-dialog label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.memo-dialog textarea {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #faf8f2;
+  padding: 18px;
+  outline: none;
+  line-height: 1.8;
+}
+
+.memo-dialog textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(183, 138, 88, 0.08);
+}
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.save-button {
+  border: 0;
+  border-radius: 2px;
+  background: var(--navy);
+  color: white;
+  height: 36px;
+  padding: 0 18px;
+  cursor: pointer;
+}
+
+.preview-dialog {
+  width: min(520px, calc(100% - 32px));
+}
+
+.preview-paper {
+  min-height: 340px;
+  background: var(--white);
+  border-radius: 3px;
+  padding: 52px;
+  position: relative;
+  box-shadow: 0 24px 70px rgba(37, 39, 40, 0.22);
+}
+
+.preview-close {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+}
+
+.preview-text {
+  margin: 34px 0 0;
+  font-family: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 26px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    width: calc(100% - 32px);
+    padding-bottom: 32px;
+  }
+
+  .topbar {
+    height: 72px;
+  }
+
+  .hero {
+    min-height: 0;
+    padding: 24px 0;
+  }
+
+  .composer {
+    padding: 10px;
+  }
+
+  .composer textarea {
+    min-height: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .memo-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .memo-area {
+    min-height: 120px;
+    padding-top: 20px;
+  }
+
+  .memo-card {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .preview-paper {
+    padding: 44px 28px 32px;
+  }
+}

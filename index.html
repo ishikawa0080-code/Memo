@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2efe8" />
+    <title>メモ リマインダー</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <button class="brand" type="button" aria-label="トップへ">
+          <span class="brand-mark" aria-hidden="true"></span>
+        </button>
+        <button class="icon-button" id="settingsButton" type="button" aria-label="設定">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15.25A3.25 3.25 0 1 0 12 8.75a3.25 3.25 0 0 0 0 6.5Z" />
+            <path d="M19.43 13.5c.04-.48.04-.99 0-1.5l2-1.54-2-3.46-2.49 1a7.7 7.7 0 0 0-1.3-.75L15.25 4h-4l-.39 3.25c-.46.2-.89.45-1.29.75l-2.5-1-2 3.46 2 1.54a8.7 8.7 0 0 0 0 1.5l-2 1.54 2 3.46 2.5-1c.4.3.83.55 1.29.75l.39 3.25h4l.39-3.25c.46-.2.89-.45 1.29-.75l2.5 1 2-3.46-2-1.54Z" />
+          </svg>
+        </button>
+      </header>
+
+      <section class="hero">
+        <div class="schedule-control">
+          <label class="schedule-label" for="scheduleTime">毎日自動表示する時間</label>
+          <input id="scheduleTime" type="time" value="23:00" required form="composer" />
+        </div>
+        <form class="composer" id="composer">
+          <label class="composer-label" for="composerText">メモ</label>
+          <textarea
+            id="composerText"
+            maxlength="240"
+            required
+            placeholder="ここにメモを書いてください"
+          ></textarea>
+          <div class="composer-footer">
+            <span id="composerCount">0 / 240</span>
+            <button class="save-button" type="submit">保存する</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="memo-area" id="memoArea" aria-live="polite">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon" aria-hidden="true">
+            <span></span>
+          </div>
+          <p>今日はまだ、メモがありません</p>
+        </div>
+
+        <div class="memo-list" id="memoList"></div>
+      </section>
+    </main>
+
+    <dialog class="preview-dialog" id="previewDialog">
+      <div class="preview-paper">
+        <button class="close-button preview-close" id="previewClose" type="button" aria-label="閉じる">
+          <span aria-hidden="true"></span>
+        </button>
+        <p class="preview-text" id="previewText"></p>
+      </div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
