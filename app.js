@@ -7,32 +7,92 @@ const elements = {
   composerText: document.querySelector("#composerText"),
   composerCount: document.querySelector("#composerCount"),
   memoList: document.querySelector("#memoList"),
-  emptyState: document.querySelector("#emptyState"),
+  scheduleStatus: document.querySelector("#scheduleStatus"),
   previewDialog: document.querySelector("#previewDialog"),
   previewText: document.querySelector("#previewText"),
 };
 
-let memos = loadMemos();
+let memos = [];
+let draftSaveTimer;
 
-function loadMemos() {
+async function syncFromServer() {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(stored) ? stored : [];
+    const response = await fetch("/api/state");
+    if (!response.ok) throw new Error("共有データを取得できません");
+    const state = await response.json();
+    memos = Array.isArray(state.memos) ? state.memos : [];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(memos));
+    if (state.scheduleTime) {
+      elements.scheduleTime.value = state.scheduleTime;
+      localStorage.setItem(SCHEDULE_TIME_KEY, state.scheduleTime);
+    }
+    if (
+      typeof state.draft === "string" &&
+      document.activeElement !== elements.composerText
+    ) {
+      elements.composerText.value = state.draft;
+      elements.composerCount.textContent =
+        `${elements.composerText.value.length} / 240`;
+    }
+    renderMemos();
   } catch {
-    return [];
+    try {
+      const backup = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      memos = Array.isArray(backup) ? backup : [];
+    } catch {
+      memos = [];
+    }
+    const backupSchedule = localStorage.getItem(SCHEDULE_TIME_KEY);
+    if (backupSchedule) elements.scheduleTime.value = backupSchedule;
+    renderMemos();
   }
 }
 
-function saveMemos() {
+async function saveMemos() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(memos));
+  try {
+    await fetch("/api/memos", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(memos),
+    });
+  } catch {
+    // Keep the local backup when the shared server is temporarily unavailable.
+  }
 }
 
 function loadScheduleTime() {
-  return localStorage.getItem(SCHEDULE_TIME_KEY) || "23:00";
+  return elements.scheduleTime.value || "23:00";
 }
 
-function saveScheduleTime() {
+async function saveScheduleTime() {
+  elements.scheduleStatus.textContent = "";
+  if (!elements.scheduleTime.value) {
+    elements.scheduleStatus.textContent = "時間を指定してください";
+    return;
+  }
+
+  elements.scheduleStatus.textContent = "設定しました";
   localStorage.setItem(SCHEDULE_TIME_KEY, elements.scheduleTime.value);
+  try {
+    const response = await fetch("/api/schedule", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scheduleTime: elements.scheduleTime.value }),
+    });
+    if (!response.ok) throw new Error("サーバーへの保存に失敗しました");
+  } catch {
+    elements.scheduleStatus.textContent = "設定しました";
+  }
+}
+
+async function saveDraft() {
+  localStorage.setItem("yoru-memo-draft", elements.composerText.value);
+  await fetch("/api/draft", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ draft: elements.composerText.value }),
+  });
 }
 
 function dateKey(date) {
@@ -47,27 +107,52 @@ function updateClock() {
 }
 
 const notifiedToday = new Set();
+const autoDisplayedToday = new Set();
 
-function checkScheduledNotifications() {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
+function isScheduledNow(scheduleTime, now) {
+  const currentTime =
+    `${String(now.getHours()).padStart(2, "0")}:` +
+    `${String(now.getMinutes()).padStart(2, "0")}`;
+  return scheduleTime === currentTime;
+}
 
+function checkScheduledMemos() {
   const now = new Date();
   const today = dateKey(now);
-  const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  for (const memo of memos) {
+    const scheduledTime = memo.scheduleTime || "23:00";
+    const displayKey = `${today}-${memo.id}-${scheduledTime}`;
+    if (isScheduledNow(scheduledTime, now) && !autoDisplayedToday.has(displayKey)) {
+      autoDisplayedToday.add(displayKey);
+      openPreview(memo.text);
+      return;
+    }
+  }
+}
+
+function checkScheduledNotifications() {
+  const now = new Date();
+  const today = dateKey(now);
 
   memos.forEach((memo) => {
     const scheduledTime = memo.scheduleTime || "23:00";
     const notificationKey = `${today}-${memo.id}-${scheduledTime}`;
-    if (scheduledTime === currentTime && !notifiedToday.has(notificationKey)) {
+    if (
+      isScheduledNow(scheduledTime, now) &&
+      !notifiedToday.has(notificationKey)
+    ) {
       notifiedToday.add(notificationKey);
-      const notification = new Notification("メモ リマインダー", {
-        body: memo.text,
-        tag: `memo-${memo.id}`,
-      });
-      notification.onclick = () => {
-        window.focus();
-        notification.close();
-      };
+      if ("Notification" in window && Notification.permission === "granted") {
+        const notification = new Notification("メモ リマインダー", {
+          body: memo.text,
+          tag: `memo-${memo.id}`,
+        });
+        notification.onclick = () => {
+          window.focus();
+          notification.close();
+        };
+      }
     }
   });
 }
@@ -86,11 +171,11 @@ async function enableNotifications() {
 
 document.querySelector("#settingsButton").addEventListener("click", enableNotifications);
 
-elements.scheduleTime.value = loadScheduleTime();
-elements.scheduleTime.addEventListener("change", saveScheduleTime);
+document
+  .querySelector("#scheduleSaveButton")
+  .addEventListener("click", saveScheduleTime);
 
 function renderMemos(now = new Date()) {
-  elements.emptyState.classList.toggle("is-hidden", memos.length > 0);
   elements.memoList.replaceChildren();
 
   memos
@@ -146,6 +231,8 @@ elements.composerText.addEventListener("input", () => {
   elements.composerText.style.height = "36px";
   elements.composerText.style.height =
     `${Math.min(elements.composerText.scrollHeight, 160)}px`;
+  clearTimeout(draftSaveTimer);
+  draftSaveTimer = setTimeout(saveDraft, 400);
 });
 
 elements.composer.addEventListener("submit", (event) => {
@@ -165,7 +252,7 @@ elements.composer.addEventListener("submit", (event) => {
   elements.composerText.value = "";
   elements.composerCount.textContent = "0 / 240";
   elements.composerText.style.height = "36px";
-  elements.scheduleTime.value = loadScheduleTime();
+  saveDraft();
   renderMemos();
   elements.composerText.focus();
 });
@@ -174,11 +261,21 @@ elements.previewDialog.addEventListener("click", (event) => {
   if (event.target === elements.previewDialog) elements.previewDialog.close();
 });
 
+syncFromServer();
 updateClock();
+checkScheduledMemos();
 checkScheduledNotifications();
 setInterval(() => {
+  syncFromServer();
+  checkScheduledMemos();
   checkScheduledNotifications();
-}, 1000);
+}, 5000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    checkScheduledMemos();
+  }
+});
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

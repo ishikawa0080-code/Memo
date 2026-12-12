@@ -25,7 +25,11 @@
       <section class="hero">
         <div class="schedule-control">
           <label class="schedule-label" for="scheduleTime">毎日自動表示する時間</label>
-          <input id="scheduleTime" type="time" value="23:00" required form="composer" />
+          <div class="schedule-row">
+            <input id="scheduleTime" type="time" value="23:00" required form="composer" />
+            <button class="schedule-save-button" id="scheduleSaveButton" type="button">設定</button>
+            <span class="schedule-status" id="scheduleStatus" aria-live="polite"></span>
+          </div>
         </div>
         <form class="composer" id="composer">
           <label class="composer-label" for="composerText">メモ</label>
@@ -43,13 +47,6 @@
       </section>
 
       <section class="memo-area" id="memoArea" aria-live="polite">
-        <div class="empty-state" id="emptyState">
-          <div class="empty-icon" aria-hidden="true">
-            <span></span>
-          </div>
-          <p>今日はまだ、メモがありません</p>
-        </div>
-
         <div class="memo-list" id="memoList"></div>
       </section>
     </main>
