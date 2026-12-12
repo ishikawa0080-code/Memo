@@ -1,4 +1,5 @@
 const STORAGE_KEY = "yoru-memo-items-v1";
+const SCHEDULE_TIME_KEY = "yoru-memo-schedule-time";
 
 const elements = {
   composer: document.querySelector("#composer"),
@@ -24,6 +25,14 @@ function loadMemos() {
 
 function saveMemos() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(memos));
+}
+
+function loadScheduleTime() {
+  return localStorage.getItem(SCHEDULE_TIME_KEY) || "23:00";
+}
+
+function saveScheduleTime() {
+  localStorage.setItem(SCHEDULE_TIME_KEY, elements.scheduleTime.value);
 }
 
 function dateKey(date) {
@@ -76,6 +85,9 @@ async function enableNotifications() {
 }
 
 document.querySelector("#settingsButton").addEventListener("click", enableNotifications);
+
+elements.scheduleTime.value = loadScheduleTime();
+elements.scheduleTime.addEventListener("change", saveScheduleTime);
 
 function renderMemos(now = new Date()) {
   elements.emptyState.classList.toggle("is-hidden", memos.length > 0);
@@ -153,7 +165,7 @@ elements.composer.addEventListener("submit", (event) => {
   elements.composerText.value = "";
   elements.composerCount.textContent = "0 / 240";
   elements.composerText.style.height = "36px";
-  elements.scheduleTime.value = "23:00";
+  elements.scheduleTime.value = loadScheduleTime();
   renderMemos();
   elements.composerText.focus();
 });
